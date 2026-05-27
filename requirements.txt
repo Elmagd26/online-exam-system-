@@ -1,0 +1,16 @@
+fastapi==0.135.3
+uvicorn==0.30.0
+sqlalchemy==2.0.36
+pydantic==2.12.5
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+python-multipart==0.0.12
+bcrypt==4.0.1
+httpx>=0.23.0
+pytest>=9.0.0
+# Caching
+redis==5.0.1
+# Logging
+loguru==0.7.2
+# Monitoring
+prometheus-client==0.20.0
