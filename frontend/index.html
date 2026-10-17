@@ -1,0 +1,2179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ExamFlow — Online Examination System</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Lato:wght@300;400;700&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0f172a;
+        --surface: #111827;
+        --surface2: #1e293b;
+        --surface3: #273449;
+
+        --border: #334155;
+        --border2: #475569;
+
+        --coffee: #6366f1;
+        --coffee2: #818cf8;
+
+        --gold: #38bdf8;
+        --gold2: #0ea5e9;
+
+        --beige: #f8fafc;
+        --beige2: #cbd5e1;
+
+        --text: #f8fafc;
+        --text2: #cbd5e1;
+        --muted: #94a3b8;
+
+        --green: #22c55e;
+        --red: #ef4444;
+        --head: "Poppins", sans-serif;
+        --body: "Inter", sans-serif;
+        --mono: "JetBrains Mono", monospace;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--body);
+        min-height: 100vh;
+        font-size: 14px;
+      }
+      ::selection {
+        background: var(--gold);
+        color: var(--bg);
+      }
+
+      /* ── Scrollbar ── */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--surface2);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border2);
+        border-radius: 3px;
+      }
+
+      /* ── Layout ── */
+      #app {
+        display: flex;
+        min-height: 100vh;
+      }
+      #sidebar {
+        width: 240px;
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+        background-image: linear-gradient(180deg, #111827 0%, #0f172a 100%);
+      }
+      .sidebar-brand {
+        padding: 28px 24px 22px;
+        border-bottom: 1px solid var(--border);
+      }
+      .brand-logo {
+        font-family: var(--head);
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        color: var(--gold);
+        line-height: 1;
+      }
+      .brand-tagline {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 4px;
+        letter-spacing: 0.05em;
+        font-family: var(--mono);
+      }
+
+      nav {
+        flex: 1;
+        padding: 20px 0;
+      }
+      .nav-group-label {
+        padding: 8px 24px 4px;
+        font-size: 10px;
+        color: var(--muted);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-family: var(--mono);
+      }
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 24px;
+        cursor: pointer;
+        font-size: 13.5px;
+        color: var(--text2);
+        transition: all 0.2s;
+        border: none;
+        background: none;
+        width: 100%;
+        text-align: left;
+        border-left: 3px solid transparent;
+        font-family: var(--body);
+      }
+      .nav-item:hover {
+        color: var(--gold2);
+        background: rgba(200, 169, 110, 0.06);
+      }
+      .nav-item.active {
+        color: var(--gold);
+        background: rgba(200, 169, 110, 0.1);
+        border-left-color: var(--gold);
+      }
+      .nav-icon {
+        font-size: 15px;
+        width: 18px;
+        text-align: center;
+        flex-shrink: 0;
+      }
+
+      .sidebar-user {
+        padding: 16px 20px;
+        border-top: 1px solid var(--border);
+        background: rgba(0, 0, 0, 0.2);
+      }
+      .user-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .user-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--coffee), var(--gold));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--head);
+        font-weight: 700;
+        font-size: 15px;
+        color: var(--bg);
+        flex-shrink: 0;
+      }
+      .user-name {
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--text);
+      }
+      .user-role {
+        font-size: 11px;
+        color: var(--muted);
+        font-family: var(--mono);
+      }
+
+      #main {
+        flex: 1;
+        overflow-y: auto;
+        padding: 36px;
+      }
+
+      /* ── Auth Screen ── */
+      #auth-screen {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: radial-gradient(
+          ellipse at 30% 50%,
+          #1e293b 0%,
+          #0f172a 70%
+        );
+      }
+      .auth-wrap {
+        display: flex;
+        gap: 0;
+        max-width: 900px;
+        width: 100%;
+        margin: 20px;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 40px 100px rgba(0, 0, 0, 0.7);
+      }
+      .auth-panel-left {
+        flex: 1;
+        padding: 56px 48px;
+        background: linear-gradient(150deg, #1e293b 0%, #0f172a 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        border-right: 1px solid var(--border);
+      }
+      .auth-headline {
+        font-family: var(--head);
+        font-size: 38px;
+        font-weight: 800;
+        color: var(--gold);
+        line-height: 1.15;
+        margin-bottom: 16px;
+      }
+      .auth-desc {
+        font-size: 14px;
+        color: var(--text2);
+        line-height: 1.7;
+        max-width: 280px;
+      }
+      .auth-features {
+        margin-top: 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .auth-feature {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--text2);
+      }
+      .auth-feature-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--gold);
+        flex-shrink: 0;
+      }
+
+      .auth-panel-right {
+        width: 380px;
+        flex-shrink: 0;
+        background: var(--surface);
+        padding: 48px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .auth-form-title {
+        font-family: var(--head);
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 6px;
+      }
+      .auth-form-sub {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 28px;
+      }
+      #auth-alert {
+        min-height: 0;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 3px;
+        background: var(--surface2);
+        border-radius: 10px;
+        padding: 4px;
+        margin-bottom: 24px;
+        border: 1px solid var(--border);
+      }
+      .tab-btn {
+        flex: 1;
+        padding: 8px;
+        border: none;
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: 13px;
+        font-family: var(--body);
+        font-weight: 700;
+        background: none;
+        color: var(--muted);
+        transition: all 0.2s;
+      }
+      .tab-btn.active {
+        background: var(--gold);
+        color: var(--bg);
+      }
+      .tab-btn:hover:not(.active) {
+        color: var(--gold2);
+      }
+
+      /* ── Forms ── */
+      .field {
+        margin-bottom: 16px;
+      }
+      label {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 6px;
+        font-family: var(--mono);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      input,
+      select {
+        width: 100%;
+        padding: 11px 14px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        color: var(--text);
+        font-family: var(--body);
+        font-size: 14px;
+        outline: none;
+        transition: all 0.2s;
+      }
+      input::placeholder {
+        color: var(--muted);
+      }
+      input:focus,
+      select:focus {
+        border-color: var(--gold);
+        background: var(--surface3);
+        box-shadow: 0 0 0 3px rgba(200, 169, 110, 0.08);
+      }
+      select option {
+        background: var(--surface2);
+      }
+
+      /* ── Buttons ── */
+      .btn {
+        padding: 10px 22px;
+        border: none;
+        border-radius: 9px;
+        cursor: pointer;
+        font-family: var(--body);
+        font-size: 13.5px;
+        font-weight: 700;
+        transition: all 0.2s;
+        letter-spacing: 0.02em;
+      }
+      .btn-primary {
+        background: var(--gold);
+        color: var(--bg);
+      }
+      .btn-primary:hover {
+        background: var(--gold2);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(200, 169, 110, 0.3);
+      }
+      .btn-danger {
+        background: rgba(229, 115, 115, 0.15);
+        color: var(--red);
+        border: 1px solid rgba(229, 115, 115, 0.3);
+      }
+      .btn-danger:hover {
+        background: var(--red);
+        color: #fff;
+        border-color: var(--red);
+      }
+      .btn-ghost {
+        background: var(--surface2);
+        color: var(--text2);
+        border: 1px solid var(--border);
+      }
+      .btn-ghost:hover {
+        border-color: var(--gold);
+        color: var(--gold);
+        background: rgba(200, 169, 110, 0.06);
+      }
+      .btn-green {
+        background: rgba(129, 199, 132, 0.15);
+        color: var(--green);
+        border: 1px solid rgba(129, 199, 132, 0.3);
+      }
+      .btn-green:hover {
+        background: var(--green);
+        color: var(--bg);
+      }
+      .btn-full {
+        width: 100%;
+      }
+      .btn-sm {
+        padding: 6px 14px;
+        font-size: 12px;
+        border-radius: 7px;
+      }
+      .btn-xs {
+        padding: 4px 10px;
+        font-size: 11px;
+        border-radius: 6px;
+      }
+
+      /* ── Page elements ── */
+      .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 28px;
+      }
+      .page-title {
+        font-family: var(--head);
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--gold);
+      }
+      .page-sub {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      /* ── Cards ── */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 16px;
+      }
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+      .card-title {
+        font-family: var(--head);
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      /* ── Stats grid ── */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .stat-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 22px 24px;
+        position: relative;
+        overflow: hidden;
+      }
+      .stat-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--coffee), var(--gold));
+      }
+      .stat-label {
+        font-size: 11px;
+        color: var(--muted);
+        font-family: var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        margin-bottom: 10px;
+      }
+      .stat-val {
+        font-family: var(--head);
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--text);
+        line-height: 1;
+      }
+      .stat-sub {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+
+      /* ── Exam cards ── */
+      .exam-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: all 0.2s;
+        margin-bottom: 10px;
+      }
+      .exam-card:hover {
+        border-color: var(--border2);
+        background: var(--surface2);
+        transform: translateX(3px);
+      }
+      .exam-title {
+        font-family: var(--head);
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 5px;
+      }
+      .exam-meta {
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        gap: 16px;
+        align-items: center;
+      }
+      .exam-meta span {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      /* ── Badges ── */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-family: var(--mono);
+        font-weight: 700;
+        letter-spacing: 0.03em;
+      }
+      .badge-active {
+        background: rgba(129, 199, 132, 0.12);
+        color: var(--green);
+        border: 1px solid rgba(129, 199, 132, 0.2);
+      }
+      .badge-inactive {
+        background: rgba(229, 115, 115, 0.12);
+        color: var(--red);
+        border: 1px solid rgba(229, 115, 115, 0.2);
+      }
+      .badge-admin {
+        background: rgba(200, 169, 110, 0.15);
+        color: var(--gold);
+        border: 1px solid rgba(200, 169, 110, 0.25);
+      }
+      .badge-student {
+        background: rgba(93, 64, 55, 0.3);
+        color: var(--beige2);
+        border: 1px solid var(--border);
+      }
+
+      /* ── Tables ── */
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      thead {
+        background: var(--surface2);
+      }
+      th {
+        text-align: left;
+        padding: 11px 14px;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        font-weight: 500;
+        border-bottom: 1px solid var(--border);
+      }
+      td {
+        padding: 13px 14px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text2);
+        vertical-align: middle;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tbody tr {
+        transition: background 0.15s;
+      }
+      tbody tr:hover {
+        background: var(--surface2);
+      }
+
+      /* ── Exam taking ── */
+      .question-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 26px;
+        margin-bottom: 12px;
+        transition: border-color 0.2s;
+      }
+      .question-card:hover {
+        border-color: var(--border2);
+      }
+      .q-num {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--gold);
+        margin-bottom: 10px;
+        letter-spacing: 0.06em;
+      }
+      .q-text {
+        font-size: 15px;
+        line-height: 1.65;
+        color: var(--text);
+        margin-bottom: 18px;
+        font-weight: 400;
+      }
+      .options {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .option-label {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 13px 16px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .option-label:hover {
+        border-color: var(--border2);
+        background: var(--surface2);
+      }
+      .option-label.selected {
+        border-color: var(--gold);
+        background: rgba(200, 169, 110, 0.08);
+      }
+      .option-key {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 700;
+        flex-shrink: 0;
+        color: var(--muted);
+        transition: all 0.2s;
+      }
+      .option-label.selected .option-key {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: var(--bg);
+      }
+      .option-text {
+        font-size: 14px;
+        color: var(--text2);
+      }
+      .option-label.selected .option-text {
+        color: var(--text);
+      }
+
+      /* ── Result ── */
+      .result-hero {
+        text-align: center;
+        padding: 40px 32px;
+      }
+      .result-score {
+        font-family: var(--head);
+        font-size: 72px;
+        font-weight: 800;
+        line-height: 1;
+      }
+      .result-score.pass {
+        color: var(--green);
+      }
+      .result-score.fail {
+        color: var(--red);
+      }
+      .result-label {
+        font-size: 15px;
+        color: var(--muted);
+        margin-top: 10px;
+      }
+      .result-stats {
+        display: flex;
+        justify-content: center;
+        gap: 32px;
+        margin-top: 28px;
+      }
+      .result-stat {
+        text-align: center;
+      }
+      .result-stat-val {
+        font-family: var(--head);
+        font-size: 24px;
+        font-weight: 700;
+      }
+      .result-stat-label {
+        font-size: 11px;
+        color: var(--muted);
+        font-family: var(--mono);
+        margin-top: 3px;
+      }
+
+      /* ── Timer ── */
+      .timer {
+        font-family: var(--mono);
+        font-size: 26px;
+        font-weight: 500;
+        color: var(--text);
+      }
+      .timer.warning {
+        color: var(--gold);
+      }
+      .timer.danger {
+        color: var(--red);
+        animation: pulse 1s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+
+      /* ── Alerts ── */
+      .alert {
+        padding: 12px 16px;
+        border-radius: 9px;
+        font-size: 13px;
+        margin-bottom: 16px;
+        line-height: 1.5;
+      }
+      .alert-error {
+        background: rgba(229, 115, 115, 0.1);
+        border: 1px solid rgba(229, 115, 115, 0.25);
+        color: #ef9a9a;
+      }
+      .alert-success {
+        background: rgba(129, 199, 132, 0.1);
+        border: 1px solid rgba(129, 199, 132, 0.25);
+        color: var(--green);
+      }
+      .alert-info {
+        background: rgba(200, 169, 110, 0.08);
+        border: 1px solid rgba(200, 169, 110, 0.2);
+        color: var(--gold2);
+      }
+
+      /* ── Progress ── */
+      .progress-bar {
+        height: 5px;
+        background: var(--surface3);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        border-radius: 3px;
+        background: linear-gradient(90deg, var(--coffee), var(--gold));
+        transition: width 0.4s;
+      }
+      .progress-pass {
+        background: linear-gradient(90deg, #388e3c, var(--green));
+      }
+      .progress-fail {
+        background: linear-gradient(90deg, #c62828, var(--red));
+      }
+
+      /* ── Modal ── */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.75);
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(2px);
+      }
+      .modal {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 36px;
+        width: 580px;
+        max-width: 95vw;
+        max-height: 88vh;
+        overflow-y: auto;
+        box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6);
+      }
+      .modal-title {
+        font-family: var(--head);
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--gold);
+        margin-bottom: 22px;
+      }
+
+      /* ── Answer review rows ── */
+      .ans-row {
+        padding: 12px 14px;
+        border-radius: 9px;
+        margin-bottom: 7px;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        font-size: 13px;
+      }
+      .ans-correct {
+        background: rgba(129, 199, 132, 0.07);
+        border: 1px solid rgba(129, 199, 132, 0.2);
+      }
+      .ans-wrong {
+        background: rgba(229, 115, 115, 0.07);
+        border: 1px solid rgba(229, 115, 115, 0.2);
+      }
+      .ans-icon {
+        font-size: 15px;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      /* ── Divider ── */
+      .divider {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 20px 0;
+      }
+
+      /* ── Grid layouts ── */
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .grid3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+
+      /* ── Utilities ── */
+      .flex {
+        display: flex;
+      }
+      .gap8 {
+        gap: 8px;
+      }
+      .gap12 {
+        gap: 12px;
+      }
+      .gap16 {
+        gap: 16px;
+      }
+      .mb8 {
+        margin-bottom: 8px;
+      }
+      .mb16 {
+        margin-bottom: 16px;
+      }
+      .mt12 {
+        margin-top: 12px;
+      }
+      .mt16 {
+        margin-top: 16px;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .text-muted {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .text-center {
+        text-align: center;
+      }
+      .text-gold {
+        color: var(--gold);
+      }
+      .loading {
+        text-align: center;
+        padding: 48px;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 13px;
+      }
+      .loading::after {
+        content: "";
+        display: block;
+        width: 28px;
+        height: 28px;
+        border: 2px solid var(--border2);
+        border-top-color: var(--gold);
+        border-radius: 50%;
+        margin: 16px auto 0;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* ── Responsive ── */
+      @media (max-width: 768px) {
+        #sidebar {
+          position: fixed;
+          left: -240px;
+          top: 0;
+          bottom: 0;
+          z-index: 50;
+          transition: left 0.3s;
+        }
+        #sidebar.open {
+          left: 0;
+        }
+        #main {
+          padding: 20px 16px;
+        }
+        .stats-grid,
+        .grid3 {
+          grid-template-columns: 1fr 1fr;
+        }
+        .auth-panel-left {
+          display: none;
+        }
+        .auth-panel-right {
+          width: 100%;
+        }
+        .auth-wrap {
+          max-width: 400px;
+        }
+      }
+      @media (max-width: 480px) {
+        .stats-grid,
+        .grid3 {
+          grid-template-columns: 1fr;
+        }
+        .grid2 {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- AUTH SCREEN -->
+    <div id="auth-screen">
+      <div class="auth-wrap">
+        <div class="auth-panel-left">
+          <div class="auth-headline">Online Examination System</div>
+          <p class="auth-desc">
+            A professional platform for creating, managing, and taking online
+            exams with real-time grading and analytics.
+          </p>
+        </div>
+        <div class="auth-panel-right">
+          <div class="auth-form-title">Welcome Back</div>
+          <div class="auth-form-sub">Sign in to continue to ExamFlow</div>
+          <div id="auth-alert"></div>
+          <div class="tabs">
+            <button
+              type="button"
+              class="tab-btn active"
+              onclick="switchTab('login')"
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              class="tab-btn"
+              onclick="switchTab('register')"
+            >
+              Register
+            </button>
+          </div>
+          <div id="login-form">
+            <div class="field">
+              <label>Username</label
+              ><input
+                id="l-user"
+                type="text"
+                placeholder="your_username"
+                autocomplete="username"
+                onkeydown="
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    doLogin();
+                  }
+                "
+              />
+            </div>
+            <div class="field">
+              <label>Password</label
+              ><input
+                id="l-pass"
+                type="password"
+                placeholder="••••••••"
+                autocomplete="current-password"
+                onkeydown="
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    doLogin();
+                  }
+                "
+              />
+            </div>
+            <button
+              type="button"
+              class="btn btn-primary btn-full"
+              onclick="doLogin()"
+              style="margin-top: 4px"
+            >
+              Sign In →
+            </button>
+          </div>
+          <div id="register-form" class="hidden">
+            <div class="field">
+              <label>Username</label
+              ><input
+                id="r-user"
+                type="text"
+                placeholder="choose_username"
+                onkeydown="
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    doRegister();
+                  }
+                "
+              />
+            </div>
+            <div class="field">
+              <label>Email Address</label
+              ><input
+                id="r-email"
+                type="email"
+                placeholder="you@example.com"
+                onkeydown="
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    doRegister();
+                  }
+                "
+              />
+            </div>
+            <div class="field">
+              <label>Password</label
+              ><input
+                id="r-pass"
+                type="password"
+                placeholder="Min. 6 characters"
+                onkeydown="
+                  if (event.key === 'Enter') {
+                    event.preventDefault();
+                    doRegister();
+                  }
+                "
+              />
+            </div>
+            <button
+              type="button"
+              class="btn btn-primary btn-full"
+              onclick="doRegister()"
+              style="margin-top: 4px"
+            >
+              Create Account →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="app" class="hidden">
+      <div id="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-logo">ExamFlow</div>
+        </div>
+        <nav id="nav"></nav>
+        <div class="sidebar-user">
+          <div class="user-row">
+            <div class="user-avatar" id="av"></div>
+            <div>
+              <div class="user-name" id="un"></div>
+              <div class="user-role" id="ur"></div>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="btn btn-ghost btn-full mt12"
+            style="font-size: 12px"
+            onclick="logout()"
+          >
+            ⬡ Sign Out
+          </button>
+        </div>
+      </div>
+      <div id="main"><div id="content"></div></div>
+    </div>
+
+    <!-- MODAL -->
+    <div
+      id="modal-overlay"
+      class="modal-overlay hidden"
+      onclick="closeModalOutside(event)"
+    >
+      <div class="modal" id="modal-box"></div>
+    </div>
+
+    <script>
+      const API = "http://localhost:8000";
+      let examTimer = null;
+
+      // ── Session Storage ───────────────────────────────────────────────────────────
+      function getToken() {
+        return sessionStorage.getItem("ef_token");
+      }
+      function getRole() {
+        return sessionStorage.getItem("ef_role");
+      }
+      function getUsername() {
+        return sessionStorage.getItem("ef_username");
+      }
+      function saveSession(t, r, u) {
+        sessionStorage.setItem("ef_token", t);
+        sessionStorage.setItem("ef_role", r);
+        sessionStorage.setItem("ef_username", u);
+      }
+      function clearSession() {
+        ["ef_token", "ef_role", "ef_username"].forEach((k) =>
+          sessionStorage.removeItem(k),
+        );
+      }
+
+      // ── API Helper ────────────────────────────────────────────────────────────────
+      async function api(method, path, body) {
+        const token = getToken();
+        if (!token) {
+          logout();
+          throw new Error("Session expired. Please log in again.");
+        }
+        const opts = {
+          method,
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        };
+        if (body) opts.body = JSON.stringify(body);
+        const res = await fetch(`${API}${path}`, opts);
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 401) {
+          clearSession();
+          logout();
+          throw new Error("Session expired. Please log in again.");
+        }
+        if (!res.ok) {
+          // Handle both string and array detail (validation errors)
+          let msg = data.detail;
+          if (Array.isArray(msg))
+            msg = msg
+              .map((e) => `${e.field || ""}: ${e.message || e.msg}`)
+              .join("; ");
+          else if (typeof msg !== "string") msg = JSON.stringify(msg);
+          throw new Error(msg || `HTTP ${res.status}`);
+        }
+        return data;
+      }
+
+      function setContent(html) {
+        document.getElementById("content").innerHTML = html;
+      }
+      function showErr(msg) {
+        return `<div class="alert alert-error">⚠ ${msg}</div>`;
+      }
+      function showOk(msg) {
+        return `<div class="alert alert-success">✓ ${msg}</div>`;
+      }
+
+      // ── Auth ──────────────────────────────────────────────────────────────────────
+      function switchTab(t) {
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((b, i) =>
+            b.classList.toggle("active", (i === 0) === (t === "login")),
+          );
+        document
+          .getElementById("login-form")
+          .classList.toggle("hidden", t !== "login");
+        document
+          .getElementById("register-form")
+          .classList.toggle("hidden", t !== "register");
+      }
+
+      async function doLogin() {
+        const u = document.getElementById("l-user").value.trim();
+        const p = document.getElementById("l-pass").value;
+        if (!u || !p) {
+          showAuthAlert("Please enter username and password", "error");
+          return;
+        }
+        try {
+          const res = await fetch(`${API}/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username: u, password: p }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showAuthAlert(data.detail || "Login failed", "error");
+            return;
+          }
+          saveSession(data.access_token, data.role, data.username);
+          enterApp();
+        } catch (e) {
+          showAuthAlert(
+            "Cannot connect to API. Is the server running?",
+            "error",
+          );
+        }
+      }
+
+      async function doRegister() {
+        const body = {
+          username: document.getElementById("r-user").value.trim(),
+          email: document.getElementById("r-email").value.trim(),
+          password: document.getElementById("r-pass").value,
+        };
+        if (!body.username || !body.email || !body.password) {
+          showAuthAlert("All fields are required", "error");
+          return;
+        }
+        if (body.password.length < 6) {
+          showAuthAlert("Password must be at least 6 characters", "error");
+          return;
+        }
+        try {
+          const res = await fetch(`${API}/auth/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showAuthAlert(data.detail || "Registration failed", "error");
+            return;
+          }
+          showAuthAlert("Account created! You can now sign in.", "success");
+          switchTab("login");
+          document.getElementById("l-user").value = body.username;
+        } catch (e) {
+          showAuthAlert("Cannot connect to API.", "error");
+        }
+      }
+
+      function showAuthAlert(msg, type) {
+        const el = document.getElementById("auth-alert");
+        el.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+        setTimeout(() => (el.innerHTML = ""), 5000);
+      }
+
+      function enterApp() {
+        const username = getUsername();
+        const role = getRole();
+        document.getElementById("auth-screen").classList.add("hidden");
+        document.getElementById("app").classList.remove("hidden");
+        document.getElementById("av").textContent = username[0].toUpperCase();
+        document.getElementById("un").textContent = username;
+        document.getElementById("ur").textContent =
+          role === "admin" ? "Admin" : "Student";
+        buildNav();
+        if (role === "admin") renderAdminDashboard();
+        else renderStudentDashboard();
+      }
+
+      function logout() {
+        clearSession();
+        if (examTimer) {
+          clearInterval(examTimer);
+          examTimer = null;
+        }
+        document.getElementById("modal-overlay").classList.add("hidden");
+        document.getElementById("auth-screen").classList.remove("hidden");
+        document.getElementById("app").classList.add("hidden");
+      }
+
+      window.addEventListener("load", () => {
+        if (getToken()) enterApp();
+      });
+
+      // ── Nav ───────────────────────────────────────────────────────────────────────
+      function buildNav() {
+        const nav = document.getElementById("nav");
+        const role = getRole();
+        if (role === "admin") {
+          nav.innerHTML = `
+      <div class="nav-group-label">Overview</div>
+      <button type="button" class="nav-item active" onclick="navClick(this,renderAdminDashboard)"><span class="nav-icon">◈</span> Dashboard</button>
+      <div class="nav-group-label" style="margin-top:8px">Management</div>
+      <button type="button" class="nav-item" onclick="navClick(this,renderExamsAdmin)"><span class="nav-icon">✦</span> Exams</button>
+      <button type="button" class="nav-item" onclick="navClick(this,renderUsersAdmin)"><span class="nav-icon">◉</span> Users</button>
+      <button type="button" class="nav-item" onclick="navClick(this,renderResultsAdmin)"><span class="nav-icon">◎</span> All Results</button>
+    `;
+        } else {
+          nav.innerHTML = `
+      <div class="nav-group-label">Overview</div>
+      <button type="button" class="nav-item active" onclick="navClick(this,renderStudentDashboard)"><span class="nav-icon">◈</span> Dashboard</button>
+      <div class="nav-group-label" style="margin-top:8px">Exams</div>
+      <button type="button" class="nav-item" onclick="navClick(this,renderAvailableExams)"><span class="nav-icon">✦</span> Available Exams</button>
+      <button type="button" class="nav-item" onclick="navClick(this,renderMyResults)"><span class="nav-icon">◎</span> My Results</button>
+    `;
+        }
+      }
+
+      function navClick(btn, fn) {
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        fn();
+      }
+
+      // ── Admin: Dashboard ──────────────────────────────────────────────────────────
+      async function renderAdminDashboard() {
+        setContent('<div class="loading">Loading dashboard</div>');
+        try {
+          const [exams, results, users] = await Promise.all([
+            api("GET", "/exams/"),
+            api("GET", "/results/all"),
+            api("GET", "/users/"),
+          ]);
+          const activeExams = exams.filter((e) => e.is_active).length;
+          const students = users.filter((u) => u.role === "student").length;
+          const avg = results.length
+            ? (
+                results.reduce((s, r) => s + r.percentage, 0) / results.length
+              ).toFixed(1)
+            : 0;
+          setContent(`
+      <div class="page-header">
+        <div><div class="page-title">Dashboard</div><div class="page-sub">Welcome back, ${getUsername()}</div></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total Exams</div><div class="stat-val">${exams.length}</div><div class="stat-sub">${activeExams} active</div></div>
+        <div class="stat-card"><div class="stat-label">Students</div><div class="stat-val">${students}</div><div class="stat-sub">registered</div></div>
+        <div class="stat-card"><div class="stat-label">Submissions</div><div class="stat-val">${results.length}</div><div class="stat-sub">avg ${avg}%</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Recent Submissions</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>Exam</th><th>Score</th><th>%</th><th>Status</th><th>Date</th><th></th></tr></thead>
+            <tbody>
+              ${
+                results.length
+                  ? results
+                      .slice(-10)
+                      .reverse()
+                      .map(
+                        (r) => `p@
+                <tr>
+                  <td style="font-weight:600;color:var(--text)">${r.student_username || "#" + r.student_id}</td>
+                  <td>${r.exam_title || "#" + r.exam_id}</td>
+                  <td style="font-family:var(--mono)">${r.score}/${r.total_marks}</td>
+                  <td style="font-family:var(--mono)">${r.percentage.toFixed(1)}%</td>
+                  <td><span class="badge ${r.passed ? "badge-active" : "badge-inactive"}">${r.passed ? "✓ Pass" : "✗ Fail"}</span></td>
+                  <td style="color:var(--muted)">${new Date(r.submitted_at).toLocaleDateString()}</td>
+                  <td><button type="button" class="btn btn-ghost btn-xs" onclick="showResultDetail(${r.id})">View Answers</button></td>
+                </tr>
+              `,
+                      )
+                      .join("")
+                  : '<tr><td colspan="7" class="text-center text-muted" style="padding:32px">No submissions yet</td></tr>'
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `);
+        } catch (e) {
+          setContent(showErr(e.message));
+        }
+      }
+
+      // ── Admin: Exams ──────────────────────────────────────────────────────────────
+      async function renderExamsAdmin() {
+        setContent('<div class="loading">Loading exams</div>');
+        try {
+          const exams = await api("GET", "/exams/");
+          setContent(`
+      <div class="page-header">
+        <div><div class="page-title">Exam Management</div><div class="page-sub">${exams.length} exams total</div></div>
+        <button type="button" class="btn btn-primary" onclick="showCreateExamModal()">+ New Exam</button>
+      </div>
+      <div id="exams-list">
+        ${
+          exams.length
+            ? exams
+                .map(
+                  (e) => `
+          <div class="exam-card">
+            <div>
+              <div class="exam-title">${e.title}</div>
+              <div class="exam-meta">
+                <span>⏱ ${e.duration_minutes} min</span>
+                ${e.description ? `<span>— ${e.description}</span>` : ""}
+              </div>
+            </div>
+            <div class="flex gap8" style="align-items:center;flex-wrap:wrap">
+              <span class="badge ${e.is_active ? "badge-active" : "badge-inactive"}">${e.is_active ? "Active" : "Inactive"}</span>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="showQuestionsModal(${e.id},'${e.title.replace(/'/g, "\\'")}')">✦ Questions</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="showAnalyticsModal(${e.id})">◎ Analytics</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteExam(${e.id},'${e.title.replace(/'/g, "\\'")}')">✕ Delete</button>
+            </div>
+          </div>
+        `,
+                )
+                .join("")
+            : '<div class="text-muted text-center" style="padding:48px">No exams yet. Create your first exam!</div>'
+        }
+      </div>
+    `);
+        } catch (e) {
+          setContent(showErr(e.message));
+        }
+      }
+
+      // ── Admin: Users ──────────────────────────────────────────────────────────────
+      async function renderUsersAdmin() {
+        setContent('<div class="loading">Loading users</div>');
+        try {
+          const users = await api("GET", "/users/");
+          const me = getUsername();
+          setContent(`
+      <div class="page-header">
+        <div><div class="page-title">User Management</div><div class="page-sub">${users.length} users registered</div></div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              ${users
+                .map(
+                  (u) => `
+                <tr>
+                  <td style="font-family:var(--mono);color:var(--muted)">#${u.id}</td>
+                  <td style="font-weight:600;color:var(--text)">${u.username}${u.username === me ? ' <span style="color:var(--gold);font-size:11px">(you)</span>' : ""}</td>
+                  <td style="color:var(--muted)">${u.email}</td>
+                  <td><span class="badge ${u.role === "admin" ? "badge-admin" : "badge-student"}">${u.role === "admin" ? "Admin" : " Student"}</span></td>
+                  <td><span class="badge ${u.is_active ? "badge-active" : "badge-inactive"}">${u.is_active ? "Active" : "Inactive"}</span></td>
+                  <td>${u.username !== me ? `<button type="button" class="btn btn-danger btn-xs" onclick="deleteUser(${u.id},'${u.username}')">Delete</button>` : "—"}</td>
+                </tr>
+              `,
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `);
+        } catch (e) {
+          setContent(showErr(e.message));
+        }
+      }
+
+      // ── Admin: All Results ────────────────────────────────────────────────────────
+      async function renderResultsAdmin() {
+        setContent('<div class="loading">Loading results</div>');
+        try {
+          const results = await api("GET", "/results/all");
+          setContent(`
+      <div class="page-header">
+        <div><div class="page-title">All Results</div><div class="page-sub">${results.length} total submissions</div></div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>Exam</th><th>Score</th><th>Percentage</th><th>Status</th><th>Date</th><th></th></tr></thead>
+            <tbody>
+              ${
+                results.length
+                  ? results
+                      .map(
+                        (r) => `
+                <tr>
+                  <td style="font-weight:600;color:var(--text)">${r.student_username || "#" + r.student_id}</td>
+                  <td>${r.exam_title || "#" + r.exam_id}</td>
+                  <td style="font-family:var(--mono)">${r.score}/${r.total_marks}</td>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:10px">
+                      <div class="progress-bar" style="width:70px">
+                        <div class="progress-fill ${r.percentage >= 50 ? "progress-pass" : "progress-fail"}" style="width:${Math.min(r.percentage, 100)}%"></div>
+                      </div>
+                      <span style="font-family:var(--mono);font-size:12px">${r.percentage.toFixed(1)}%</span>
+                    </div>
+                  </td>
+                  <td><span class="badge ${r.passed ? "badge-active" : "badge-inactive"}">${r.passed ? "✓ Pass" : "✗ Fail"}</span></td>
+                  <td style="color:var(--muted)">${new Date(r.submitted_at).toLocaleDateString()}</td>
+                  <td><button type="button" class="btn btn-ghost btn-xs" onclick="showResultDetail(${r.id})">View Answers</button></td>
+                </tr>
+              `,
+                      )
+                      .join("")
+                  : '<tr><td colspan="7" class="text-center text-muted" style="padding:32px">No results yet</td></tr>'
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `);
+        } catch (e) {
+          setContent(showErr(e.message));
+        }
+      }
+
+      // ── Admin: Result Detail ──────────────────────────────────────────────────────
+      async function showResultDetail(resultId) {
+        showModal(
+          '<div class="modal-title">Student Answers</div><div class="loading">Loading</div>',
+        );
+        try {
+          const data = await api("GET", `/results/detail/${resultId}`);
+          const r = data.result;
+          const answers = data.answers;
+          const correct = answers.filter((a) => a.is_correct).length;
+          document.getElementById("modal-box").innerHTML = `
+      <div class="modal-title">Submission Detail</div>
+      <div class="grid2 mb16">
+        <div class="stat-card" style="padding:16px"><div class="stat-label">Student</div><div style="font-size:15px;font-weight:700;color:var(--text)">${r.student_username || "#" + r.student_id}</div></div>
+        <div class="stat-card" style="padding:16px"><div class="stat-label">Exam</div><div style="font-size:14px;font-weight:600;color:var(--text2)">${r.exam_title || "#" + r.exam_id}</div></div>
+        <div class="stat-card" style="padding:16px"><div class="stat-label">Score</div><div style="font-size:22px;font-weight:800;color:${r.passed ? "var(--green)" : "var(--red)"}">${r.score}/${r.total_marks}</div></div>
+        <div class="stat-card" style="padding:16px"><div class="stat-label">Result</div><div style="font-size:20px;font-weight:800;color:${r.passed ? "var(--green)" : "var(--red)"}">${r.percentage.toFixed(1)}% — ${r.passed ? "PASS" : "FAIL"}</div></div>
+      </div>
+      <div class="divider"></div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:12px;font-family:var(--mono)">${answers.length} QUESTIONS · ${correct} CORRECT · ${answers.length - correct} WRONG</div>
+      <div style="max-height:380px;overflow-y:auto">
+        ${
+          answers.length
+            ? answers
+                .map(
+                  (a, i) => `
+          <div class="ans-row ${a.is_correct ? "ans-correct" : "ans-wrong"}">
+            <div class="ans-icon">${a.is_correct ? "✅" : "❌"}</div>
+            <div style="flex:1">
+              <div style="font-weight:600;margin-bottom:5px;color:var(--text)">Q${i + 1}: ${a.question_text || "Question #" + a.question_id}</div>
+              <div style="font-size:12px;color:var(--muted)">
+                Student: <strong style="color:${a.is_correct ? "var(--green)" : "var(--red)"}">${a.selected_answer}</strong>
+                ${!a.is_correct && a.correct_answer ? `&nbsp;·&nbsp; Correct: <strong style="color:var(--green)">${a.correct_answer}</strong>` : ""}
+              </div>
+            </div>
+          </div>
+        `,
+                )
+                .join("")
+            : '<div class="text-muted text-center" style="padding:24px">No answers recorded for this submission.</div>'
+        }
+      </div>
+      <div class="divider"></div>
+      <button type="button" class="btn btn-ghost btn-full" onclick="closeModal2()">Close</button>
+    `;
+        } catch (e) {
+          document.getElementById("modal-box").innerHTML =
+            showErr(e.message) +
+            '<div class="mt16"><button type="button" class="btn btn-ghost" onclick="closeModal2()">Close</button></div>';
+        }
+      }
+
+      // ── Student: Dashboard ────────────────────────────────────────────────────────
+      async function renderStudentDashboard() {
+        setContent('<div class="loading">Loading dashboard</div>');
+        try {
+          const [exams, results] = await Promise.all([
+            api("GET", "/exams/"),
+            api("GET", "/results/my"),
+          ]);
+          const doneIds = new Set(results.map((r) => r.exam_id));
+          const pending = exams.filter(
+            (e) => e.is_active && !doneIds.has(e.id),
+          ).length;
+          const avg = results.length
+            ? (
+                results.reduce((s, r) => s + r.percentage, 0) / results.length
+              ).toFixed(1)
+            : 0;
+          const passed = results.filter((r) => r.passed).length;
+          setContent(`
+      <div class="page-header">
+        <div><div class="page-title">My Dashboard</div><div class="page-sub">Welcome back, ${getUsername()}</div></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Exams Taken</div><div class="stat-val">${results.length}</div><div class="stat-sub">${passed} passed</div></div>
+        <div class="stat-card"><div class="stat-label">Pending Exams</div><div class="stat-val">${pending}</div><div class="stat-sub">available now</div></div>
+        <div class="stat-card"><div class="stat-label">Average Score</div><div class="stat-val">${avg}%</div></div>
+      </div>
+      ${
+        results.length
+          ? `
+        <div class="card">
+          <div class="card-header"><div class="card-title">Recent Results</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Exam</th><th>Score</th><th>Progress</th><th>Status</th><th>Date</th></tr></thead>
+              <tbody>
+                ${results
+                  .slice(-5)
+                  .reverse()
+                  .map(
+                    (r) => `
+                  <tr>
+                    <td style="font-weight:600;color:var(--text)">#${r.exam_id}</td>
+                    <td style="font-family:var(--mono)">${r.score}/${r.total_marks}</td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:10px">
+                        <div class="progress-bar" style="width:80px">
+                          <div class="progress-fill ${r.percentage >= 50 ? "progress-pass" : "progress-fail"}" style="width:${Math.min(r.percentage, 100)}%"></div>
+                        </div>
+                        <span style="font-size:12px;font-family:var(--mono)">${r.percentage.toFixed(1)}%</span>
+                      </div>
+                    </td>
+                    <td><span class="badge ${r.passed ? "badge-active" : "badge-inactive"}">${r.passed ? "✓ Pass" : "✗ Fail"}</span></td>
+                    <td style="color:var(--muted)">${new Date(r.submitted_at).toLocaleDateString()}</td>
+                  </tr>
+                `,
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `
+          : `
+        <div class="card text-center" style="padding:40px">
+          <div style="font-size:32px;margin-bottom:12px">📝</div>
+          <div style="font-size:15px;color:var(--text);margin-bottom:6px">No exams taken yet</div>
+          <div class="text-muted">Head to Available Exams to get started</div>
+        </div>
+      `
+      }
+    `);
+        } catch (e) {
+          setContent(showErr(e.message));
+        }
+      }
+
+      // ── Student: Available Exams ──────────────────────────────────────────────────
+      async function renderAvailableExams() {
+        setContent('<div class="loading">Loading exams</div>');
+        try {
+          const [exams, results] = await Promise.all([
+            api("GET", "/exams/"),
+            api("GET", "/results/my"),
+          ]);
+          const doneIds = new Set(results.map((r) => r.exam_id));
+          const active = exams.filter((e) => e.is_active);
+          setContent(`
+      <div class="page-header">
+        <div><div class="page-title">Available Exams</div><div class="page-sub">${active.length} exam(s) available</div></div>
+      </div>
+      ${
+        active.length
+          ? active
+              .map(
+                (e) => `
+        <div class="exam-card">
+          <div>
+            <div class="exam-title">${e.title}</div>
+            <div class="exam-meta">
+              <span>⏱ ${e.duration_minutes} minutes</span>
+              ${e.description ? `<span>— ${e.description}</span>` : ""}
+            </div>
+          </div>
+          <div>
+            ${
+              doneIds.has(e.id)
+                ? `<span class="badge badge-active">✓ Completed</span>`
+                : `<button type="button" class="btn btn-primary btn-sm" onclick="startExam(${e.id},'${e.title.replace(/'/g, "\\'")}',${e.duration_minutes})">Start Exam →</button>`
+            }
+          </div>
+        </div>
+      `,
+              )
+              .join("")
+          : '<div class="text-muted text-center" style="padding:48px">No active exams available right now.</div>'
+      }
+    `);
+        } catch (e) {
+          setContent(showErr(e.message));
+        }
+      }
+
+      // ── Student: My Results ───────────────────────────────────────────────────────
+      async function renderMyResults() {
+        setContent('<div class="loading">Loading results</div>');
+        try {
+          const results = await api("GET", "/results/my");
+          setContent(`
+      <div class="page-header">
+        <div><div class="page-title">My Results</div><div class="page-sub">${results.length} exam(s) completed</div></div>
+      </div>
+      ${
+        results.length
+          ? `
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Exam ID</th><th>Score</th><th>Total</th><th>Progress</th><th>Status</th><th>Date</th></tr></thead>
+              <tbody>
+                ${results
+                  .reverse()
+                  .map(
+                    (r) => `
+                  <tr>
+                    <td style="font-family:var(--mono);color:var(--muted)">#${r.exam_id}</td>
+                    <td style="font-family:var(--mono);font-weight:700;color:var(--text)">${r.score}</td>
+                    <td style="font-family:var(--mono);color:var(--muted)">${r.total_marks}</td>
+                    <td>
+                      <div style="display:flex;align-items:center;gap:10px">
+                        <div class="progress-bar" style="width:90px">
+                          <div class="progress-fill ${r.percentage >= 50 ? "progress-pass" : "progress-fail"}" style="width:${Math.min(r.percentage, 100)}%"></div>
+                        </div>
+                        <span style="font-size:12px;font-family:var(--mono)">${r.percentage.toFixed(1)}%</span>
+                      </div>
+                    </td>
+                    <td><span class="badge ${r.passed ? "badge-active" : "badge-inactive"}">${r.passed ? "✓ Pass" : "✗ Fail"}</span></td>
+                    <td style="color:var(--muted)">${new Date(r.submitted_at).toLocaleDateString()}</td>
+                  </tr>
+                `,
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `
+          : '<div class="text-muted text-center" style="padding:48px">No results yet. Take an exam to see your scores here.</div>'
+      }
+    `);
+        } catch (e) {
+          setContent(showErr(e.message));
+        }
+      }
+
+      // ── Exam Taking ───────────────────────────────────────────────────────────────
+      async function startExam(examId, title, durationMinutes) {
+        setContent('<div class="loading">Starting exam</div>');
+        try {
+          const sessionData = await api("POST", `/results/start/${examId}`);
+          const timeLeft = { value: sessionData.remaining_seconds };
+          const questions = await api("GET", `/exams/${examId}/questions`);
+          if (!questions.length) {
+            setContent(showErr("This exam has no questions yet."));
+            return;
+          }
+          const answers = {};
+
+          function renderExam() {
+            const mins = String(Math.floor(timeLeft.value / 60)).padStart(
+              2,
+              "0",
+            );
+            const secs = String(timeLeft.value % 60).padStart(2, "0");
+            const timerClass =
+              timeLeft.value <= 60
+                ? "danger"
+                : timeLeft.value <= 300
+                  ? "warning"
+                  : "";
+            const answered = Object.keys(answers).length;
+            setContent(`
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;gap:16px;flex-wrap:wrap">
+          <div>
+            <div class="page-title">${title}</div>
+            <div class="page-sub" style="margin-top:6px">${answered}/${questions.length} answered</div>
+            <div class="progress-bar" style="width:200px;margin-top:10px">
+              <div class="progress-fill" style="width:${(answered / questions.length) * 100}%"></div>
+            </div>
+          </div>
+          <div style="text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 24px">
+            <div style="font-size:11px;color:var(--muted);font-family:var(--mono);margin-bottom:4px">TIME REMAINING</div>
+            <div class="timer ${timerClass}" id="exam-timer">${mins}:${secs}</div>
+          </div>
+        </div>
+        ${questions
+          .map(
+            (q, i) => `
+          <div class="question-card">
+            <div class="q-num">QUESTION ${i + 1} OF ${questions.length} &nbsp;·&nbsp; ${q.marks} mark${q.marks !== 1 ? "s" : ""}</div>
+            <div class="q-text">${q.text}</div>
+            <div class="options">
+              ${["A", "B", "C", "D"]
+                .map(
+                  (opt) => `
+                <div class="option-label ${answers[q.id] === opt ? "selected" : ""}" style="cursor:pointer;user-select:none;" onclick="window._selectAnswer(${q.id},'${opt}')">
+                  <span class="option-key">${opt}</span>
+                  <span class="option-text">${q["option_" + opt.toLowerCase()]}</span>
+                </div>
+              `,
+                )
+                .join("")}
+            </div>
+          </div>
+        `,
+          )
+          .join("")}
+        <div style="text-align:right;margin-top:20px">
+          <button type="button" class="btn btn-green" onclick="window._submitExam(${examId})">Submit Exam →</button>
+        </div>
+      `);
+          }
+
+          window._selectAnswer = (qid, opt) => {
+            answers[qid] = opt;
+            renderExam();
+          };
+          window._submitExam = async (eid) => {
+            if (Object.keys(answers).length < questions.length) {
+              if (
+                !confirm(
+                  `You've answered ${Object.keys(answers).length}/${questions.length} questions. Submit anyway?`,
+                )
+              )
+                return;
+            }
+            if (examTimer) {
+              clearInterval(examTimer);
+              examTimer = null;
+            }
+            try {
+              const payload = {
+                answers: Object.entries(answers).map(([qid, ans]) => ({
+                  question_id: parseInt(qid),
+                  selected_answer: ans,
+                })),
+              };
+              const result = await api(
+                "POST",
+                `/results/submit/${eid}`,
+                payload,
+              );
+              showResult(result);
+            } catch (e) {
+              alert("Submission error: " + e.message);
+            }
+          };
+
+          renderExam();
+          if (examTimer) {
+            clearInterval(examTimer);
+            examTimer = null;
+          }
+          examTimer = setInterval(() => {
+            timeLeft.value--;
+            const t = document.getElementById("exam-timer");
+            if (t) {
+              const m = String(Math.floor(timeLeft.value / 60)).padStart(
+                2,
+                "0",
+              );
+              const s = String(timeLeft.value % 60).padStart(2, "0");
+              t.textContent = `${m}:${s}`;
+              t.className = `timer ${timeLeft.value <= 60 ? "danger" : timeLeft.value <= 300 ? "warning" : ""}`;
+            }
+            if (timeLeft.value <= 0) {
+              clearInterval(examTimer);
+              examTimer = null;
+              window._submitExam(examId);
+            }
+          }, 1000);
+        } catch (e) {
+          setContent(showErr(e.message));
+        }
+      }
+
+      function showResult(data) {
+        const { result, answers } = data;
+        const correct = answers.filter((a) => a.is_correct).length;
+        setContent(`
+    <div class="card result-hero">
+      <div class="result-score ${result.passed ? "pass" : "fail"}">${result.percentage.toFixed(1)}%</div>
+      <div class="result-label">${result.passed ? "🎉 Congratulations! You passed!" : "😔 Better luck next time!"}</div>
+      <div class="result-stats">
+        <div class="result-stat"><div class="result-stat-val">${result.score}/${result.total_marks}</div><div class="result-stat-label">SCORE</div></div>
+        <div class="result-stat"><div class="result-stat-val" style="color:var(--green)">${correct}</div><div class="result-stat-label">CORRECT</div></div>
+        <div class="result-stat"><div class="result-stat-val" style="color:var(--red)">${answers.length - correct}</div><div class="result-stat-label">WRONG</div></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:20px">
+      <button type="button" class="btn btn-primary" onclick="renderStudentDashboard()">← Back to Dashboard</button>
+    </div>
+  `);
+      }
+
+      // ── Modals ────────────────────────────────────────────────────────────────────
+      function showModal(html) {
+        document.getElementById("modal-box").innerHTML = html;
+        document.getElementById("modal-overlay").classList.remove("hidden");
+        // FIX: prevent Enter key from triggering the first button in the document
+        document
+          .getElementById("modal-box")
+          .querySelectorAll("input")
+          .forEach(function (inp) {
+            inp.addEventListener("keydown", function (e) {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                e.stopPropagation();
+              }
+            });
+          });
+      }
+      function closeModalOutside(e) {
+        if (e.target.id === "modal-overlay") closeModal2();
+      }
+      window.closeModal2 = () =>
+        document.getElementById("modal-overlay").classList.add("hidden");
+
+      function showCreateExamModal() {
+        showModal(`
+    <div class="modal-title">✦ Create New Exam</div>
+    <div id="modal-alert"></div>
+    <div class="field"><label>Exam Title</label><input id="em-title" type="text" placeholder="e.g. Database Midterm 2025" onkeydown="if(event.key==='Enter'){event.preventDefault();createExam();}"/></div>
+    <div class="field"><label>Description (optional)</label><input id="em-desc" type="text" placeholder="Brief description of the exam" onkeydown="if(event.key==='Enter'){event.preventDefault();createExam();}"/></div>
+    <div class="field"><label>Duration (minutes)</label><input id="em-dur" type="number" value="60" min="1" max="300" onkeydown="if(event.key==='Enter'){event.preventDefault();createExam();}"/></div>
+    <div class="flex gap8 mt16">
+      <button type="button" class="btn btn-primary" onclick="createExam()">Create Exam</button>
+      <button type="button" class="btn btn-ghost" onclick="closeModal2()">Cancel</button>
+    </div>
+  `);
+        setTimeout(function () {
+          var t = document.getElementById("em-title");
+          if (t) t.focus();
+        }, 50);
+      }
+
+      async function createExam() {
+        const title = document.getElementById("em-title").value.trim();
+        if (!title) {
+          document.getElementById("modal-alert").innerHTML = showErr(
+            "Exam title is required",
+          );
+          return;
+        }
+        const body = {
+          title,
+          description: document.getElementById("em-desc").value,
+          duration_minutes:
+            parseInt(document.getElementById("em-dur").value) || 60,
+        };
+        try {
+          await api("POST", "/exams/", body);
+          closeModal2();
+          renderExamsAdmin();
+        } catch (e) {
+          document.getElementById("modal-alert").innerHTML = showErr(e.message);
+        }
+      }
+
+      async function deleteExam(id, title) {
+        if (
+          !confirm(
+            `Delete exam "${title}"?\n\nThis will permanently remove all questions, student answers, and results for this exam.`,
+          )
+        )
+          return;
+        try {
+          const res = await api("DELETE", `/exams/${id}`);
+          // Show success with stats
+          const msg = res.message || `Exam "${title}" deleted successfully`;
+          renderExamsAdmin();
+          // Brief toast-style feedback
+          setTimeout(() => {
+            const banner = document.createElement("div");
+            banner.className = "alert alert-success";
+            banner.style.cssText =
+              "position:fixed;top:20px;right:20px;z-index:999;max-width:320px;";
+            banner.textContent = "✓ " + msg;
+            document.body.appendChild(banner);
+            setTimeout(() => banner.remove(), 3000);
+          }, 100);
+        } catch (e) {
+          alert("Delete failed: " + e.message);
+        }
+      }
+
+      async function deleteUser(id, username) {
+        if (
+          !confirm(`Delete user "${username}"? This action cannot be undone.`)
+        )
+          return;
+        try {
+          await api("DELETE", `/users/${id}`);
+          renderUsersAdmin();
+        } catch (e) {
+          alert("Delete failed: " + e.message);
+        }
+      }
+
+      async function showQuestionsModal(examId, examTitle) {
+        showModal(
+          `<div class="modal-title">✦ Questions — ${examTitle}</div><div class="loading">Loading</div>`,
+        );
+        try {
+          const qs = await api("GET", `/exams/${examId}/questions/full`);
+          document.getElementById("modal-box").innerHTML = `
+      <div class="modal-title">✦ Questions — ${examTitle}</div>
+      <div id="q-alert"></div>
+      <div style="max-height:260px;overflow-y:auto;margin-bottom:16px">
+        ${
+          qs.length
+            ? qs
+                .map(
+                  (q, i) => `
+          <div style="padding:14px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:var(--surface2)">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+              <div style="flex:1">
+                <div style="font-size:11px;color:var(--muted);font-family:var(--mono);margin-bottom:5px">Q${i + 1} · ${q.marks} mark · Correct: <strong style="color:var(--green)">${q.correct_answer}</strong></div>
+                <div style="font-size:14px;color:var(--text);margin-bottom:6px">${q.text}</div>
+                <div style="font-size:12px;color:var(--muted)">A: ${q.option_a} &nbsp;·&nbsp; B: ${q.option_b} &nbsp;·&nbsp; C: ${q.option_c} &nbsp;·&nbsp; D: ${q.option_d}</div>
+              </div>
+              <button type="button" class="btn btn-danger btn-xs" onclick="deleteQuestion(${examId},${q.id},'${examTitle.replace(/'/g, "\\'")}')">✕</button>
+            </div>
+          </div>
+        `,
+                )
+                .join("")
+            : '<div class="text-muted text-center" style="padding:24px">No questions yet. Add the first one below.</div>'
+        }
+      </div>
+      <div class="divider"></div>
+      <div style="font-weight:700;color:var(--text);margin-bottom:14px;font-family:var(--head)">Add New Question</div>
+      <div class="field"><label>Question Text</label><input id="qt" type="text" placeholder="Enter the question…" onkeydown="if(event.key==='Enter'){event.preventDefault();}"/></div>
+      <div class="grid2">
+        <div class="field"><label>Option A</label><input id="qa" type="text" placeholder="Option A" onkeydown="if(event.key==='Enter'){event.preventDefault();}"/></div>
+        <div class="field"><label>Option B</label><input id="qb" type="text" placeholder="Option B" onkeydown="if(event.key==='Enter'){event.preventDefault();}"/></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Option C</label><input id="qc" type="text" placeholder="Option C" onkeydown="if(event.key==='Enter'){event.preventDefault();}"/></div>
+        <div class="field"><label>Option D</label><input id="qd" type="text" placeholder="Option D" onkeydown="if(event.key==='Enter'){event.preventDefault();}"/></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Correct Answer</label>
+          <select id="qcorr"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
+        </div>
+        <div class="field"><label>Marks</label><input id="qm" type="number" value="1" step="0.5" min="0.5" onkeydown="if(event.key==='Enter'){event.preventDefault();}"/></div>
+      </div>
+      <div class="flex gap8 mt12">
+        <button type="button" class="btn btn-primary" onclick="addQuestion(${examId},'${examTitle.replace(/'/g, "\\'")}')">+ Add Question</button>
+        <button type="button" class="btn btn-ghost" onclick="closeModal2()">Done</button>
+      </div>
+    `;
+          // FIX: re-apply Enter prevention after innerHTML replaced in showQuestionsModal
+          document
+            .getElementById("modal-box")
+            .querySelectorAll("input")
+            .forEach(function (inp) {
+              inp.addEventListener("keydown", function (e) {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }
+              });
+            });
+          setTimeout(function () {
+            var t = document.getElementById("qt");
+            if (t) t.focus();
+          }, 50);
+        } catch (e) {
+          document.getElementById("modal-box").innerHTML =
+            showErr(e.message) +
+            '<div class="mt16"><button type="button" class="btn btn-ghost" onclick="closeModal2()">Close</button></div>';
+        }
+      }
+
+      async function addQuestion(examId, examTitle) {
+        const body = {
+          text: document.getElementById("qt").value.trim(),
+          option_a: document.getElementById("qa").value.trim(),
+          option_b: document.getElementById("qb").value.trim(),
+          option_c: document.getElementById("qc").value.trim(),
+          option_d: document.getElementById("qd").value.trim(),
+          correct_answer: document.getElementById("qcorr").value,
+          marks: parseFloat(document.getElementById("qm").value) || 1,
+        };
+        if (
+          !body.text ||
+          !body.option_a ||
+          !body.option_b ||
+          !body.option_c ||
+          !body.option_d
+        ) {
+          document.getElementById("q-alert").innerHTML = showErr(
+            "All question fields are required",
+          );
+          return;
+        }
+        try {
+          await api("POST", `/exams/${examId}/questions`, body);
+          showQuestionsModal(examId, examTitle);
+        } catch (e) {
+          document.getElementById("q-alert").innerHTML = showErr(e.message);
+        }
+      }
+
+      async function deleteQuestion(examId, qId, examTitle) {
+        if (
+          !confirm(
+            "Remove this question? Any student answers for this question will also be deleted.",
+          )
+        )
+          return;
+        try {
+          const res = await api("DELETE", `/exams/${examId}/questions/${qId}`);
+          showQuestionsModal(examId, examTitle);
+          if (res.deleted_student_answers > 0) {
+            setTimeout(() => {
+              const el = document.getElementById("q-alert");
+              if (el)
+                el.innerHTML = `<div class="alert alert-info">Question removed · ${res.deleted_student_answers} student answer(s) also deleted</div>`;
+            }, 100);
+          }
+        } catch (e) {
+          const el = document.getElementById("q-alert");
+          if (el) el.innerHTML = showErr(e.message);
+          else alert("Delete failed: " + e.message);
+        }
+      }
+
+      async function showAnalyticsModal(examId) {
+        showModal(
+          '<div class="modal-title">◎ Analytics</div><div class="loading">Loading</div>',
+        );
+        try {
+          const a = await api("GET", `/results/analytics/${examId}`);
+          document.getElementById("modal-box").innerHTML = `
+      <div class="modal-title">◎ Analytics — ${a.exam_title}</div>
+      <div class="grid2 mb16">
+        <div class="stat-card"><div class="stat-label">Total Submissions</div><div class="stat-val">${a.total_submissions}</div></div>
+        <div class="stat-card"><div class="stat-label">Pass Rate</div><div class="stat-val" style="color:${a.pass_rate >= 50 ? "var(--green)" : "var(--red)"}">${a.pass_rate}%</div></div>
+        <div class="stat-card"><div class="stat-label">Average Score</div><div class="stat-val">${a.average_score}</div><div class="stat-sub">${a.average_percentage}% average</div></div>
+        <div class="stat-card"><div class="stat-label">High / Low</div><div class="stat-val" style="font-size:20px">${a.highest_score} / ${a.lowest_score}</div></div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-full" onclick="closeModal2()">Close</button>
+    `;
+        } catch (e) {
+          document.getElementById("modal-box").innerHTML = showErr(e.message);
+        }
+      }
+    </script>
+  </body>
+</html>
